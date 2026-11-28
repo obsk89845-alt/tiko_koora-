@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tiko Koora</string>
+    <string name="title_activity_main">Tiko Koora</string>
+    <string name="package_name">com.tikokoora.app</string>
+    <string name="custom_url_scheme">com.tikokoora.app</string>
+</resources>
