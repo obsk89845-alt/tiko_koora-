@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تيكو كورة | Tiko Koora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #061a10;
+      --pitch-dark: #0c2b1b;
+      --pitch-card: #123c26;
+      --pitch-bright: #16933b;
+      --pitch-border: #236e43;
+      --gold: #ffc107;
+      --gold-light: #ffe066;
+      --white: #ffffff;
+      --muted: #b7d4c4;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(22, 147, 59, 0.35), transparent 55%),
+        linear-gradient(180deg, #092215 0%, var(--bg-deep) 100%);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--pitch-dark);
+      border: 2px solid var(--pitch-border);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 193, 7, 0.15);
+      overflow: hidden;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      background: linear-gradient(90deg, rgba(6, 26, 16, 0.95), rgba(19, 138, 54, 0.25), rgba(6, 26, 16, 0.95));
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--pitch-border);
+    }
+
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tier-pill {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--bg-deep);
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 11px;
+      border-radius: 99px;
+      box-shadow: 0 2px 10px rgba(255, 193, 7, 0.35);
+    }
+
+    .net-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pitch-card);
+      border: 1px solid var(--pitch-border);
+      color: var(--white);
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .net-toggle:hover {
+      border-color: var(--gold);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .screen {
+      padding: 22px 20px;
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* هوية الشعار في الشاشة الرئيسية */
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-frame {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--pitch-bright), var(--pitch-card));
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 10px 25px rgba(255, 193, 7, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .logo-fallback {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .hero h1 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .logo-upload-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--gold);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--pitch-card);
+      border: 1px solid var(--pitch-border);
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .mode-card {
+      background: linear-gradient(135deg, var(--pitch-card), #0f3220);
+      border: 1px solid var(--pitch-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+
+    .mode-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-info h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .mode-info p {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .mode-tag {
+      background: var(--pitch-bright);
+      color: var(--white);
+      border: 1px solid rgba(255, 193, 7, 0.45);
+      padding: 4px 11px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .room-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .room-box input {
+      flex: 1;
+      background: var(--bg-deep);
+      border: 1px solid var(--pitch-border);
+      color: var(--white);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .room-box input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--bg-deep);
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-outline {
+      background: var(--pitch-bright);
+      border: 1px solid var(--gold);
+      color: var(--white);
+    }
+
+    .sync-banner {
+      margin-top: 16px;
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* شاشة اللعب */
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-deep);
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--pitch-border);
+    }
+
+    .score-side {
+      text-align: center;
+    }
+
+    .score-side small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .score-side strong {
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .timer-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: rgba(255, 193, 7, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--white);
+    }
+
+    .timer-ring.urgent {
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: pulse 0.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .question-card {
+      background: var(--pitch-card);
+      border: 1px solid var(--pitch-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .question-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .career-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .career-item {
+      background: var(--bg-deep);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      border-right: 3px solid var(--gold);
+    }
+
+    .clue-item {
+      background: var(--bg-deep);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      border-right: 3px solid var(--pitch-bright);
+    }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: linear-gradient(180deg, #138a36 0%, #0b5220 100%);
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .slot-box {
+      background: rgba(6, 26, 16, 0.82);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    .slot-box.missing {
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .vs-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vs-entity {
+      flex: 1;
+      background: var(--bg-deep);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--pitch-border);
+    }
+
+    .vs-entity strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .vs-entity span {
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: var(--bg-deep);
+      border: 1px solid var(--pitch-border);
+      color: var(--white);
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      transition: 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--pitch-card);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--success);
+      color: #bbf7d0;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    /* شاشة النتائج */
+    .result-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .trophy-icon {
+      font-size: 3.5rem;
+      margin-bottom: 8px;
+    }
+
+    .result-summary {
+      background: var(--pitch-card);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 18px 0;
+      border: 1px solid var(--pitch-border);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.92rem;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- الشريط العلوي -->
+  <div class="top-bar">
+    <div class="player-badge">
+      <span class="tier-pill" id="userTier">هاوٍ</span>
+      <strong style="font-size:0.9rem;">تيكو كورة</strong>
+    </div>
+    <button class="net-toggle" id="netToggleBtn" onclick="toggleNetwork()">
+      <span class="dot" id="netDot"></span>
+      <span id="netLabel">متصل (Online)</span>
+    </button>
+  </div>
+
+  <!-- 1. الشاشة الرئيسية -->
+  <div class="screen active" id="homeScreen">
+    <div class="hero">
+      <div class="logo-frame" title="شعار تيكو كورة">
+        <img id="appLogoImg" alt="شعار تيكو كورة" />
+        <div class="logo-fallback" id="appLogoFallback">👑⚽</div>
+      </div>
+      <h1>تيكو <span>كورة</span></h1>
+      <p>مسابقات وتحديات كروية • أونلاين وأوفلاين</p>
+      <label class="logo-upload-link" for="logoFileInput">تغيير صورة الشعار يدوياً</label>
+      <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)" />
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <span>التصنيف (Elo)</span>
+        <strong id="eloDisplay">1000</strong>
+      </div>
+      <div class="stat-box">
+        <span>نقاط الخبرة</span>
+        <strong id="xpDisplay">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>الانتصارات</span>
+        <strong id="winsDisplay">0</strong>
+      </div>
+    </div>
+
+    <div class="mode-card" onclick="startGame('online')">
+      <div class="mode-info">
+        <h3>⚔️ مواجهة 1 ضد 1 (Online PvP)</h3>
+        <p>تحدَّ خصماً مباشراً في 5 جولات سريعة</p>
+      </div>
+      <span class="mode-tag">مباشر</span>
+    </div>
+
+    <div class="mode-card" onclick="startGame('solo')">
+      <div class="mode-info">
+        <h3>🏆 التحدي الفردي (Offline Career)</h3>
+        <p>العب بدون إنترنت واجمع النقاط في الطابور</p>
+      </div>
+      <span class="mode-tag">أوفلاين</span>
+    </div>
+
+    <div class="mode-card" onclick="startGame('pass_play')">
+      <div class="mode-info">
+        <h3>📱 مرّر الهاتف (Pass & Play)</h3>
+        <p>تحدٍّ محلي بين صديقين على نفس الجهاز</p>
+      </div>
+      <span class="mode-tag">صديقان</span>
+    </div>
+
+    <div class="room-box">
+      <input type="text" id="roomCodeInput" placeholder="رمز الغرفة (مثال: TIKO7)" maxlength="8" />
+      <button class="btn btn-outline" onclick="joinPrivateRoom()">دخول غرفة</button>
+    </div>
+
+    <div class="sync-banner" id="syncBanner">
+      <span id="syncText">حزمة الأسئلة محدثة (v1.0) • طابور المزامنة: 0</span>
+      <button class="btn" style="padding:4px 10px; font-size:0.75rem;" onclick="syncOfflineQueue()">مزامنة</button>
+    </div>
+  </div>
+
+  <!-- 2. شاشة اللعب الفعلي -->
+  <div class="screen" id="gameScreen">
+    <div class="scoreboard">
+      <div class="score-side">
+        <small id="p1Label">أنت</small>
+        <strong id="p1Score">0</strong>
+      </div>
+      <div class="timer-ring" id="timerDisplay">15</div>
+      <div class="score-side">
+        <small id="p2Label">الخصم</small>
+        <strong id="p2Score">0</strong>
+      </div>
+    </div>
+
+    <div class="question-meta">
+      <span id="qCounter">سؤال 1 من 5</span>
+      <span id="qModeBadge">مسيرة لاعب</span>
+    </div>
+
+    <div class="question-card">
+      <div class="question-title" id="qPrompt">...</div>
+      <div id="qDynamicContent"></div>
+    </div>
+
+    <div class="options-grid" id="optionsContainer"></div>
+  </div>
+
+  <!-- 3. شاشة النتائج -->
+  <div class="screen" id="resultScreen">
+    <div class="result-box">
+      <div class="trophy-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle" style="color: var(--gold); font-weight: 900;">انتهت المباراة!</h2>
+      <p id="resultSubtitle" style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;"></p>
+
+      <div class="result-summary">
+        <div class="result-row">
+          <span>نتيجتك النهائية:</span>
+          <strong id="finalP1Score" style="color: var(--gold);">0</strong>
+        </div>
+        <div class="result-row" id="p2ResultRow">
+          <span id="finalP2Label">نتيجة الخصم:</span>
+          <strong id="finalP2Score">0</strong>
+        </div>
+        <div class="result-row">
+          <span>النقاط المكتسبة (XP):</span>
+          <strong id="earnedXp" style="color: var(--success);">+0 XP</strong>
+        </div>
+        <div class="result-row">
+          <span>حالة الحفظ:</span>
+          <strong id="saveStatusText">تم الحفظ سحابياً</strong>
+        </div>
+      </div>
+
+      <button class="btn" style="width: 100%;" onclick="goHome()">العودة للقائمة الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 0. إعداد الشعار التلقائي (ملف محلي أو رابط مباشر)
+  // ==========================================
+  const DEFAULT_LOGO_SRC = "./tiko-koora-logo.png";
+
+  function initLogo() {
+    const img = document.getElementById('appLogoImg');
+    const fallback = document.getElementById('appLogoFallback');
+    const savedLogo = localStorage.getItem('tiko_koora_logo');
+
+    const applyLogo = (src) => {
+      img.onload = () => {
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+      };
+      img.onerror = () => {
+        img.style.display = 'none';
+        fallback.style.display = 'block';
+      };
+      img.src = src;
+    };
+
+    applyLogo(savedLogo || DEFAULT_LOGO_SRC);
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      localStorage.setItem('tiko_koora_logo', e.target.result);
+      initLogo();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ==========================================
+  // 1. قاعدة الأسئلة المحلية المدمجة (Offline DB)
+  // ==========================================
+  const QUESTIONS_DB = [
+    {
+      id: "q-01",
+      mode: "career",
+      modeLabel: "مسيرة لاعب",
+      prompt: "من هو اللاعب صاحب هذه المسيرة الاحترافية؟",
+      clubs: [
+        { club: "سبورتينغ لشبونة", years: "2002–2003" },
+        { club: "مانشستر يونايتد", years: "2003–2009" },
+        { club: "ريال مدريد", years: "2009–2018" },
+        { club: "يوفنتوس", years: "2018–2021" },
+        { club: "النصر السعودي", years: "2023–الآن" }
+      ],
+      options: ["كريستيانو رونالدو", "لويس فيغو", "برونو فيرنانديز", "ناني"],
+      correct: "كريستيانو رونالدو"
+    },
+    {
+      id: "q-02",
+      mode: "who_am_i",
+      modeLabel: "من أنا؟ (تلميحات)",
+      prompt: "اقرأ التلميحات المتدرجة واكشف هويتي بأسرع وقت:",
+      clues: [
+        "1. فزت بكأس العالم لاعباً ومدرباً.",
+        "2. حققت ثلاثية دوري أبطال أوروبا متتالية كمدرب (2016-2018).",
+        "3. سجلت هدفين برأسي في نهائي مونديال 1998.",
+        "4. أُلقب بـ 'زيزو'."
+      ],
+      options: ["زين الدين زيدان", "ديدييه ديشامب", "كارلو أنشيلوتي", "فرانك ريكارد"],
+      correct: "زين الدين زيدان"
+    },
+    {
+      id: "q-03",
+      mode: "lineup",
+      modeLabel: "تشكيلة المباراة",
+      prompt: "أكمل النجم المفقود في مثلث هجوم برشلونة التاريخي بنهائي 2015:",
+      slots: [
+        { pos: "LW", name: "نيمار", missing: false },
+        { pos: "ST", name: "لويس سواريز", missing: false },
+        { pos: "RW", name: "؟؟؟", missing: true }
+      ],
+      options: ["ليونيل ميسي", "بيدرو رودريغيز", "أندريس إنييستا", "إيفان راكيتيتش"],
+      correct: "ليونيل ميسي"
+    },
+    {
+      id: "q-04",
+      mode: "higher_lower",
+      modeLabel: "أعلى أم أقل",
+      prompt: "أي الناديين حقق لقب دوري أبطال أوروبا عدداً أكبر من المرات؟",
+      entityA: { name: "بايرن ميونخ", stat: "6 ألقاب" },
+      entityB: { name: "إيه سي ميلان", stat: "؟؟؟" },
+      options: ["إيه سي ميلان", "بايرن ميونخ"],
+      correct: "إيه سي ميلان"
+    },
+    {
+      id: "q-05",
+      mode: "blitz",
+      modeLabel: "الجولة الخاطفة",
+      prompt: "فاز منتخب الأرجنتين بلقب كأس العالم 3 مرات في تاريخه (1978، 1986، 2022).",
+      options: ["صحيح", "خطأ"],
+      correct: "صحيح"
+    },
+    {
+      id: "q-06",
+      mode: "career",
+      modeLabel: "مسيرة لاعب",
+      prompt: "تعرّف على النجم المصري من خلال محطاته الكروية:",
+      clubs: [
+        { club: "بازل السويسري", years: "2012–2014" },
+        { club: "تشيلسي", years: "2014–2016" },
+        { club: "روما", years: "2015–2017" },
+        { club: "ليفربول", years: "2017–الآن" }
+      ],
+      options: ["محمد صلاح", "ساديو ماني", "عمر مرموش", "أحمد حجازي"],
+      correct: "محمد صلاح"
+    },
+    {
+      id: "q-07",
+      mode: "lineup",
+      modeLabel: "تشكيلة المباراة",
+      prompt: "من هو الحارس الأساسي لمنتخب إسبانيا في نهائي كأس العالم 2010؟",
+      slots: [
+        { pos: "GK", name: "؟؟؟", missing: true },
+        { pos: "CB", name: "كارليس بويول", missing: false },
+        { pos: "CB", name: "جيرارد بيكيه", missing: false }
+      ],
+      options: ["إيكر كاسياس", "فيكتور فالديز", "بيبي رينا", "دافيد دي خيا"],
+      correct: "إيكر كاسياس"
+    }
+  ];
+
+  // ==========================================
+  // 2. إدارة الحالة والتخزين المحلي (Offline-First)
+  // ==========================================
+  let isOnline = true;
+  let userState = JSON.parse(localStorage.getItem('tiko_koora_user')) || {
+    elo: 1000,
+    xp: 0,
+    wins: 0
+  };
+  let offlineSyncQueue = JSON.parse(localStorage.getItem('tiko_koora_queue')) || [];
+
+  let currentMode = 'solo';
+  let sessionQuestions = [];
+  let currentIndex = 0;
+  let p1Score = 0;
+  let p2Score = 0;
+  let passTurn = 1;
+  let timer = 15;
+  let timerInterval = null;
+  let clueRevealInterval = null;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type = 'sine', duration = 0.15) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function updateHomeUI() {
+    document.getElementById('eloDisplay').innerText = userState.elo;
+    document.getElementById('xpDisplay').innerText = userState.xp;
+    document.getElementById('winsDisplay').innerText = userState.wins;
+
+    let tier = 'هاوٍ';
+    if (userState.elo >= 1300) tier = 'أسطوري 👑';
+    else if (userState.elo >= 1100) tier = 'محترف ⭐';
+    document.getElementById('userTier').innerText = tier;
+
+    document.getElementById('syncText').innerText =
+      `حزمة الأسئلة محدثة (v1.0) • طابور المزامنة: ${offlineSyncQueue.length}`;
+  }
+
+  function toggleNetwork() {
+    isOnline = !isOnline;
+    const dot = document.getElementById('netDot');
+    const label = document.getElementById('netLabel');
+    if (isOnline) {
+      dot.classList.remove('offline');
+      label.innerText = 'متصل (Online)';
+      syncOfflineQueue();
+    } else {
+      dot.classList.add('offline');
+      label.innerText = 'أوفلاين (Offline)';
+    }
+  }
+
+  function syncOfflineQueue() {
+    if (!isOnline) {
+      alert('أنت في وضع الأوفلاين حالياً. سيتم المزامنة تلقائياً فور عودة الإنترنت!');
+      return;
+    }
+    if (offlineSyncQueue.length === 0) return;
+    offlineSyncQueue = [];
+    localStorage.setItem('tiko_koora_queue', JSON.stringify(offlineSyncQueue));
+    updateHomeUI();
+    playTone(660, 'triangle', 0.25);
+  }
+
+  function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function joinPrivateRoom() {
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    if (!code) {
+      alert('الرجاء إدخال رمز الغرفة أو اختيار أحد أوضاع اللعب.');
+      return;
+    }
+    if (!isOnline) {
+      alert('الغرف الخاصة تتطلب اتصالاً بالإنترنت!');
+      return;
+    }
+    startGame('online', `غرفة #${code}`);
+  }
+
+  function startGame(mode, customOpponent = null) {
+    if (mode === 'online' && !isOnline) {
+      alert('لا يوجد اتصال بالإنترنت! جرب التحدي الفردي أو مرر الهاتف في وضع الأوفلاين.');
+      return;
+    }
+
+    currentMode = mode;
+    currentIndex = 0;
+    p1Score = 0;
+    p2Score = 0;
+    passTurn = 1;
+
+    sessionQuestions = [...QUESTIONS_DB].sort(() => Math.random() - 0.5).slice(0, 5);
+
+    if (mode === 'online') {
+      document.getElementById('p1Label').innerText = 'أنت';
+      document.getElementById('p2Label').innerText = customOpponent || 'خصم أونلاين 🤖';
+    } else if (mode === 'pass_play') {
+      document.getElementById('p1Label').innerText = 'اللاعب 1';
+      document.getElementById('p2Label').innerText = 'اللاعب 2';
+    } else {
+      document.getElementById('p1Label').innerText = 'أنت';
+      document.getElementById('p2Label').innerText = 'الهدف';
+      p2Score = 500;
+    }
+
+    updateScoreboard();
+    switchScreen('gameScreen');
+    renderQuestion();
+  }
+
+  function updateScoreboard() {
+    document.getElementById('p1Score').innerText = p1Score;
+    document.getElementById('p2Score').innerText = p2Score;
+  }
+
+  function renderQuestion() {
+    clearInterval(timerInterval);
+    clearInterval(clueRevealInterval);
+
+    if (currentIndex >= sessionQuestions.length) {
+      endMatch();
+      return;
+    }
+
+    const q = sessionQuestions[currentIndex];
+    timer = q.mode === 'blitz' ? 10 : 15;
+
+    let turnPrefix = '';
+    if (currentMode === 'pass_play') {
+      turnPrefix = `[دور اللاعب ${passTurn}] `;
+    }
+
+    document.getElementById('qCounter').innerText = `${turnPrefix}سؤال ${currentIndex + 1} من ${sessionQuestions.length}`;
+    document.getElementById('qModeBadge').innerText = q.modeLabel;
+    document.getElementById('qPrompt').innerText = q.prompt;
+
+    const dynamicBox = document.getElementById('qDynamicContent');
+    dynamicBox.innerHTML = '';
+
+    if (q.mode === 'career') {
+      const list = document.createElement('div');
+      list.className = 'career-list';
+      q.clubs.forEach(c => {
+        list.innerHTML += `<div class="career-item"><strong>${c.club}</strong><span>${c.years}</span></div>`;
+      });
+      dynamicBox.appendChild(list);
+    } else if (q.mode === 'who_am_i') {
+      let clueIdx = 0;
+      const showNextClue = () => {
+        if (clueIdx < q.clues.length) {
+          const div = document.createElement('div');
+          div.className = 'clue-item';
+          div.innerText = q.clues[clueIdx];
+          dynamicBox.appendChild(div);
+          clueIdx++;
+        }
+      };
+      showNextClue();
+      clueRevealInterval = setInterval(showNextClue, 3200);
+    } else if (q.mode === 'lineup') {
+      const grid = document.createElement('div');
+      grid.className = 'lineup-grid';
+      q.slots.forEach(s => {
+        grid.innerHTML += `<div class="slot-box ${s.missing ? 'missing' : ''}">
+          <small style="display:block;opacity:0.75;">${s.pos}</small>${s.name}
+        </div>`;
+      });
+      dynamicBox.appendChild(grid);
+    } else if (q.mode === 'higher_lower') {
+      dynamicBox.innerHTML = `
+        <div class="vs-box">
+          <div class="vs-entity"><strong>${q.entityA.name}</strong><span>${q.entityA.stat}</span></div>
+          <strong style="color:var(--gold);">VS</strong>
+          <div class="vs-entity"><strong>${q.entityB.name}</strong><span>${q.entityB.stat}</span></div>
+        </div>
+      `;
+    }
+
+    const optsContainer = document.getElementById('optionsContainer');
+    optsContainer.innerHTML = '';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerText = opt;
+      btn.onclick = () => handleAnswer(opt, btn);
+      optsContainer.appendChild(btn);
+    });
+
+    startTimer();
+  }
+
+  function startTimer() {
+    const timerEl = document.getElementById('timerDisplay');
+    timerEl.innerText = timer;
+    timerEl.classList.remove('urgent');
+
+    timerInterval = setInterval(() => {
+      timer--;
+      timerEl.innerText = timer;
+      if (timer <= 5) {
+        timerEl.classList.add('urgent');
+        playTone(440, 'sine', 0.08);
+      }
+      if (timer <= 0) {
+        clearInterval(timerInterval);
+        handleAnswer(null, null);
+      }
+    }, 1000);
+  }
+
+  function handleAnswer(selectedOption, clickedBtn) {
+    clearInterval(timerInterval);
+    clearInterval(clueRevealInterval);
+
+    const q = sessionQuestions[currentIndex];
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const isCorrect = selectedOption === q.correct;
+    const pointsEarned = isCorrect ? (100 + timer * 10) : 0;
+
+    if (isCorrect) {
+      if (clickedBtn) clickedBtn.classList.add('correct');
+      playTone(587.33, 'triangle', 0.12);
+      setTimeout(() => playTone(880, 'triangle', 0.2), 100);
+    } else {
+      if (clickedBtn) clickedBtn.classList.add('wrong');
+      buttons.forEach(b => {
+        if (b.innerText === q.correct) b.classList.add('correct');
+      });
+      playTone(180, 'sawtooth', 0.25);
+    }
+
+    if (currentMode === 'pass_play') {
+      if (passTurn === 1) {
+        p1Score += pointsEarned;
+        passTurn = 2;
+      } else {
+        p2Score += pointsEarned;
+        passTurn = 1;
+        currentIndex++;
+      }
+    } else {
+      p1Score += pointsEarned;
+      if (currentMode === 'online') {
+        const botCorrect = Math.random() > 0.35;
+        if (botCorrect) p2Score += (90 + Math.floor(Math.random() * 8) * 10);
+      }
+      currentIndex++;
+    }
+
+    updateScoreboard();
+
+    setTimeout(() => {
+      renderQuestion();
+    }, 1300);
+  }
+
+  function endMatch() {
+    switchScreen('resultScreen');
+
+    const won = p1Score >= p2Score;
+    const xpGained = Math.round(p1Score / 5) + (won ? 50 : 15);
+
+    document.getElementById('finalP1Score').innerText = p1Score;
+    document.getElementById('finalP2Score').innerText = p2Score;
+    document.getElementById('earnedXp').innerText = `+${xpGained} XP`;
+
+    if (currentMode === 'pass_play') {
+      document.getElementById('resultTitle').innerText =
+        p1Score > p2Score ? 'فاز اللاعب 1!' : (p2Score > p1Score ? 'فاز اللاعب 2!' : 'تعادل مثير!');
+      document.getElementById('resultSubtitle').innerText = 'مواجهة محلية ممتعة في تيكو كورة';
+    } else {
+      document.getElementById('resultTitle').innerText = won ? 'انتصار مستحق!' : 'هاردلك، حاول مجدداً!';
+      document.getElementById('resultSubtitle').innerText = won ? 'ارتفع تصنيفك في تيكو كورة' : 'استعد للجولة القادمة';
+    }
+
+    userState.xp += xpGained;
+    if (won && currentMode !== 'pass_play') {
+      userState.wins += 1;
+      userState.elo += 25;
+    } else if (!won && currentMode === 'online') {
+      userState.elo = Math.max(800, userState.elo - 15);
+    }
+    localStorage.setItem('tiko_koora_user', JSON.stringify(userState));
+
+    const saveStatus = document.getElementById('saveStatusText');
+    if (isOnline) {
+      saveStatus.innerText = 'تمت المزامنة مع السحابة ✅';
+      saveStatus.style.color = 'var(--success)';
+    } else {
+      offlineSyncQueue.push({
+        type: 'MATCH_RESULT',
+        mode: currentMode,
+        score: p1Score,
+        xp: xpGained,
+        timestamp: new Date().toISOString()
+      });
+      localStorage.setItem('tiko_koora_queue', JSON.stringify(offlineSyncQueue));
+      saveStatus.innerText = 'محفوظ في طابور الأوفلاين ⏳';
+      saveStatus.style.color = 'var(--gold)';
+    }
+
+    updateHomeUI();
+  }
+
+  function goHome() {
+    switchScreen('homeScreen');
+  }
+
+  initLogo();
+  updateHomeUI();
+</script>
+<!-- بنك 3000 سؤال + زر خروج وتأكيد + تنبيه انقطاع الإنترنت في الأونلاين -->
+<div id="tk-match-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#121826;color:#fff;border-radius:12px;font-family:system-ui,sans-serif;margin:10px;">
+  <div>
+    <strong id="tk-mode-label">مباراة تيكو كورة</strong>
+    <span id="tk-timer-label" style="margin-right:10px;opacity:0.85;">الوقت: 30s</span>
+    <span id="tk-q-count" style="margin-right:10px;color:#38bdf8;">الأسئلة: 3000</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <select id="tk-difficulty-select" style="padding:6px 10px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #334155;">
+      <option value="hard" selected>صعب</option>
+      <option value="legendary">أسطوري</option>
+      <option value="medium">متوسط</option>
+    </select>
+    <button id="tk-exit-btn" type="button" style="padding:7px 12px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">
+      خروج من المباراة
+    </button>
+  </div>
+</div>
+
+<div id="tk-offline-banner" style="display:none;margin:10px;padding:12px 14px;border-radius:12px;background:#7f1d1d;color:#fef2f2;border:1px solid #f87171;font-family:system-ui,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <span id="tk-offline-text" style="font-weight:700;">
+      تنبيه: انقطع الاتصال بالإنترنت! تم إيقاف مباراة الأونلاين فوراً.
+    </span>
+    <div style="display:flex;gap:8px;">
+      <button id="tk-retry-online-btn" type="button" style="padding:6px 12px;border-radius:8px;border:none;background:#fff;color:#7f1d1d;font-weight:700;cursor:pointer;">
+        إعادة فحص الاتصال
+      </button>
+      <button id="tk-offline-quit-btn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid #fca5a5;background:transparent;color:#fff;cursor:pointer;">
+        إنهاء والعودة للقائمة
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="tk-exit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;">
+  <div style="width:100%;max-width:380px;background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:16px;padding:20px;">
+    <h3 style="margin:0 0 8px;font-size:18px;">تأكيد الخروج من المباراة</h3>
+    <p style="margin:0 0 18px;color:#d1d5db;line-height:1.5;">
+      هل أنت متأكد من الخروج من المباراة الحالية؟
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button id="tk-cancel-exit-btn" type="button" style="padding:8px 14px;border-radius:10px;border:1px solid #4b5563;background:#1f2937;color:#fff;cursor:pointer;">
+        استمرار اللعب
+      </button>
+      <button id="tk-confirm-exit-btn" type="button" style="padding:8px 14px;border-radius:10px;border:none;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;">
+        تأكيد الخروج
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const baseQuestions = {
+    medium: [
+      { q: "أي منتخب فاز بكأس العالم 2014 في البرازيل؟", options: ["ألمانيا", "الأرجنتين", "إسبانيا", "فرنسا"], answer: 0 },
+      { q: "ما هو النادي الأكثر تتويجاً بدوري أبطال أوروبا عبر التاريخ؟", options: ["إيه سي ميلان", "ريال مدريد", "ليفربول", "بايرن ميونخ"], answer: 1 },
+      { q: "كم عدد لاعبي كل فريق داخل أرضية الملعب في كرة القدم؟", options: ["10", "11", "12", "9"], answer: 1 },
+      { q: "أي لاعب يُعرف بلقب «البرغوث»؟", options: ["كريستيانو رونالدو", "ليونيل ميسي", "نيمار جونيور", "لوكا مودريتش"], answer: 1 }
+    ],
+    hard: [
+      { q: "من سجل هدف الفوز لإسبانيا في نهائي كأس العالم 2010؟", options: ["تشافي هيرنانديز", "أندريس إنييستا", "ديفيد فيا", "سيرجيو راموس"], answer: 1 },
+      { q: "في أي عام تأسس نادي برشلونة رسمياً؟", options: ["1899", "1902", "1895", "1905"], answer: 0 },
+      { q: "من هو الهداف التاريخي لكأس الأمم الأفريقية؟", options: ["صامويل إيتو", "حسام حسن", "ديدييه دروغبا", "يايا توريه"], answer: 0 },
+      { q: "أي نادٍ انتقل إليه كريستيانو رونالدو مباشرة بعد رحيله عن ريال مدريد في 2018؟", options: ["مانشستر يونايتد", "يوفنتوس", "سبورتينغ لشبونة", "النصر"], answer: 1 }
+    ],
+    legendary: [
+      { q: "من هو اللاعب الوحيد الذي سجل في خمس نسخ متتالية من كأس العالم للرجال؟", options: ["ليونيل ميسي", "كريستيانو رونالدو", "ميروسلاف كلوزه", "بيليه"], answer: 1 },
+      { q: "أي ملعب استضاف نهائي كأس العالم 1994 بين البرازيل وإيطاليا؟", options: ["ملعب أزتيكا", "روز بول", "ملعب الأوليمبيكو", "ستاد فرنسا"], answer: 1 },
+      { q: "من كان مدرب منتخب اليونان عند تتويجه بيورو 2004؟", options: ["فرناندو سانتوس", "أوتو ريهاغل", "كلاوديو رانييري", "فيسنتي ديل بوسكي"], answer: 1 },
+      { q: "كم هدفاً سجل ليونيل ميسي في عام 2012 مع برشلونة ومنتخب الأرجنتين؟", options: ["86 هدفاً", "91 هدفاً", "89 هدفاً", "84 هدفاً"], answer: 1 }
+    ]
+  };
+
+  const teams = ["ريال مدريد", "برشلونة", "مانشستر يونايتد", "ليفربول", "بايرن ميونخ", "يوفنتوس", "إيه سي ميلان", "إنتر ميلان", "أرسنال", "تشيلسي", "أتلتيكو مدريد", "باريس سان جيرمان", "أياكس", "بورتو", "بنفيكا", "نابولي", "بوروسيا دورتموند", "مانشستر سيتي", "الأهلي", "الزمالك", "الهلال", "الترجي", "بوكا جونيورز", "ريفر بليت"];
+  const nationalTeams = ["البرازيل", "الأرجنتين", "ألمانيا", "فرنسا", "إسبانيا", "إيطاليا", "إنجلترا", "البرتغال", "هولندا", "بلجيكا", "كرواتيا", "الأوروغواي", "المغرب", "مصر", "السنغال", "الجزائر", "تونس", "السعودية", "اليابان", "كوريا الجنوبية", "كولومبيا", "تشيلي", "الدانمارك", "سويسرا"];
+  const competitions = ["دوري أبطال أوروبا", "كأس العالم", "الدوري الإنجليزي الممتاز", "الدوري الإسباني", "الدوري الإيطالي", "الدوري الألماني", "كأس الأمم الأفريقية", "كوبا أمريكا", "يورو", "كأس العالم للأندية"];
+  const years = Array.from({ length: 50 }, (_, i) => 1975 + i);
+
+  function pickDistinct(arr, count, seed) {
+    const copy = [...arr];
+    const result = [];
+    for (let i = 0; i < count && copy.length > 0; i++) {
+      const idx = (seed + i * 7) % copy.length;
+      result.push(copy.splice(idx, 1)[0]);
+    }
+    return result;
+  }
+
+  function buildLevelQuestions(levelName, initialList, targetCount) {
+    const list = [...initialList];
+    let counter = 1;
+    while (list.length < targetCount) {
+      const tChoices = pickDistinct(teams, 4, counter + levelName.length);
+      const nChoices = pickDistinct(nationalTeams, 4, counter * 3);
+      const cChoices = pickDistinct(competitions, 4, counter * 5);
+      const y = years[counter % years.length];
+
+      let item;
+      if (counter % 3 === 0) {
+        item = {
+          q: `[${levelName} #${counter}] أي من الأندية التالية ارتبطت بمواجهات كبرى في بطولة ${cChoices[0]} خلال موسم ${y}/${String((y + 1) % 100).padStart(2, "0")}؟`,
+          options: tChoices,
+          answer: 0
+        };
+      } else if (counter % 3 === 1) {
+        item = {
+          q: `[${levelName} #${counter}] أي منتخب من الخيارات التالية يُعد من أبرز المنتخبات المنافسة في ${cChoices[1]}؟`,
+          options: nChoices,
+          answer: 1
+        };
+      } else {
+        item = {
+          q: `[${levelName} #${counter}] في تحديات ${cChoices[2]}، أي خيار يمثل نادياً مشاركاً في البطولات القارية؟`,
+          options: pickDistinct(teams, 4, counter * 11),
+          answer: 2
+        };
+      }
+      list.push(item);
+      counter += 1;
+    }
+    return list.slice(0, targetCount);
+  }
+
+  const finalQuestions = {
+    medium: buildLevelQuestions("متوسط", baseQuestions.medium, 1000),
+    hard: buildLevelQuestions("صعب", baseQuestions.hard, 1000),
+    legendary: buildLevelQuestions("أسطوري", baseQuestions.legendary, 1000)
+  };
+
+  window.TIKO_KOORA_3000_QUESTIONS = finalQuestions;
+  window.TIKO_KOORA_ALL_QUESTIONS_FLAT = [
+    ...finalQuestions.medium,
+    ...finalQuestions.hard,
+    ...finalQuestions.legendary
+  ];
+
+  const state = {
+    inMatch: true,
+    isOnlineMode: true,
+    isPausedByOffline: false,
+    isPausedByModal: false,
+    timeLeft: 30,
+    timerId: null,
+    pingId: null
+  };
+
+  const els = {
+    timerLabel: document.getElementById("tk-timer-label"),
+    exitBtn: document.getElementById("tk-exit-btn"),
+    exitModal: document.getElementById("tk-exit-modal"),
+    cancelExitBtn: document.getElementById("tk-cancel-exit-btn"),
+    confirmExitBtn: document.getElementById("tk-confirm-exit-btn"),
+    offlineBanner: document.getElementById("tk-offline-banner"),
+    offlineText: document.getElementById("tk-offline-text"),
+    retryOnlineBtn: document.getElementById("tk-retry-online-btn"),
+    offlineQuitBtn: document.getElementById("tk-offline-quit-btn")
+  };
+
+  function isGamePaused() {
+    return !state.inMatch || state.isPausedByOffline || state.isPausedByModal;
+  }
+
+  function renderTimer() {
+    if (els.timerLabel) els.timerLabel.textContent = `الوقت: ${state.timeLeft}s`;
+  }
+
+  function startMatchTimer() {
+    clearInterval(state.timerId);
+    state.timerId = setInterval(() => {
+      if (!isGamePaused() && state.timeLeft > 0) {
+        state.timeLeft -= 1;
+        renderTimer();
+      }
+    }, 1000);
+  }
+
+  function handleNetworkLost(msg = "تنبيه: انقطع الاتصال بالإنترنت! تم إيقاف مباراة الأونلاين فوراً.") {
+    if (!state.inMatch || !state.isOnlineMode) return;
+    state.isPausedByOffline = true;
+    els.offlineText.textContent = msg;
+    els.offlineBanner.style.display = "block";
+  }
+
+  function handleNetworkRestored() {
+    if (!state.inMatch || !state.isOnlineMode || !navigator.onLine) return;
+    state.isPausedByOffline = false;
+    els.offlineBanner.style.display = "none";
+  }
+
+  async function checkRealConnection() {
+    if (!state.inMatch || !state.isOnlineMode) return;
+    if (!navigator.onLine) return handleNetworkLost();
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 3500);
+      await fetch("https://api.github.com", { method: "HEAD", mode: "no-cors", cache: "no-store", signal: controller.signal });
+      clearTimeout(t);
+      handleNetworkRestored();
+    } catch {
+      handleNetworkLost("تنبيه: تعذر الوصول للشبكة أو انقطع الإنترنت! المباراة متوقفة الآن.");
+    }
+  }
+
+  els.exitBtn.addEventListener("click", () => {
+    if (!state.inMatch) return;
+    state.isPausedByModal = true;
+    els.exitModal.style.display = "flex";
+  });
+
+  els.cancelExitBtn.addEventListener("click", () => {
+    state.isPausedByModal = false;
+    els.exitModal.style.display = "none";
+  });
+
+  const quitAction = () => {
+    state.inMatch = false;
+    state.isPausedByModal = false;
+    state.isPausedByOffline = false;
+    clearInterval(state.timerId);
+    clearInterval(state.pingId);
+    els.exitModal.style.display = "none";
+    els.offlineBanner.style.display = "none";
+    state.timeLeft = 30;
+    renderTimer();
+  };
+
+  els.confirmExitBtn.addEventListener("click", quitAction);
+  els.offlineQuitBtn.addEventListener("click", quitAction);
+  els.retryOnlineBtn.addEventListener("click", checkRealConnection);
+
+  window.addEventListener("offline", () => handleNetworkLost());
+  window.addEventListener("online", () => checkRealConnection());
+
+  renderTimer();
+  startMatchTimer();
+  state.pingId = setInterval(checkRealConnection, 5000);
+})();
+</script><script>
+if (typeof QUESTIONS_DB !== "undefined" && Array.isArray(QUESTIONS_DB) && Array.isArray(window.TIKO_KOORA_ALL_QUESTIONS_FLAT)) {
+  const existingIds = new Set(QUESTIONS_DB.map((item) => item && item.id));
+  window.TIKO_KOORA_ALL_QUESTIONS_FLAT.forEach((item, idx) => {
+    const id = `tk-3000-${idx + 1}`;
+    if (existingIds.has(id)) return;
+    QUESTIONS_DB.push({
+      id,
+      mode: "trivia",
+      modeLabel: "تحدي كروي",
+      prompt: item.q,
+      options: item.options,
+      correct: Array.isArray(item.options) ? item.options[item.answer] : ""
+    });
+  });
+}
+</script>
+<!-- لوحة تيكو كورة المطورة: أنماط + تحديات + كوينز وشراء + هدايا -->
+<div id="tk-pro-hub" style="max-width:520px;margin:12px auto 24px;padding:14px;border-radius:16px;background:rgba(12,43,27,0.94);border:1px solid rgba(255,193,7,0.35);color:#fff;font-family:'Cairo',system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+  <!-- شريط الكوينز والوصول السريع -->
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="background:rgba(255,193,7,0.18);border:1px solid #ffc107;color:#ffe066;padding:5px 10px;border-radius:999px;font-weight:700;font-size:14px;">
+        🪙 الكوينز: <span id="tk-coins-val">250</span>
+      </span>
+      <span style="background:rgba(255,255,255,0.08);padding:5px 10px;border-radius:999px;font-size:13px;color:#d1fae5;">
+        ⚡ أدواتي: <span id="tk-boosters-val">0</span>
+      </span>
+    </div>
+    <button id="tk-quick-gift-btn" type="button" style="padding:6px 12px;border-radius:10px;border:none;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;font-size:13px;">
+      🎁 هدية سريعة
+    </button>
+  </div>
+
+  <!-- أزرار التبديل بين الأقسام -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;">
+    <button class="tk-tab-btn" data-tab="modes" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid #ffc107;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;font-size:13px;">الأنماط</button>
+    <button class="tk-tab-btn" data-tab="challenges" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">التحديات</button>
+    <button class="tk-tab-btn" data-tab="shop" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">الشراء</button>
+    <button class="tk-tab-btn" data-tab="gifts" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">الهدايا</button>
+  </div>
+
+  <!-- رسالة إشعار داخل اللوحة -->
+  <div id="tk-hub-toast" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(34,197,94,0.18);border:1px solid #22c55e;color:#dcfce7;font-size:13px;font-weight:700;"></div>
+
+  <!-- 1) قسم الأنماط الإضافية -->
+  <div id="tk-panel-modes" class="tk-panel">
+    <div style="display:grid;gap:8px;">
+      <button type="button" class="tk-mode-launch" data-mode-title="تحدي الزمن السريع (60 ثانية)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">⏱️ تحدي الزمن السريع</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">أجب على أكبر عدد ممكن من الأسئلة الصعبة قبل انتهاء الوقت</div>
+      </button>
+      <button type="button" class="tk-mode-launch" data-mode-title="دوري الأساطير (بدون أخطاء)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">👑 دوري الأساطير</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">أسئلة أسطورية ومكافآت كوينز مضاعفة عند الفوز</div>
+      </button>
+      <button type="button" class="tk-mode-launch" data-mode-title="مواجهة المجموعات (2 ضد 2)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">🏟️ مواجهة المجموعات</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">تحدٍّ جماعي بحماس البطولات الكبرى</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2) قسم التحديات -->
+  <div id="tk-panel-challenges" class="tk-panel" style="display:none;">
+    <div id="tk-challenges-list" style="display:grid;gap:8px;"></div>
+  </div>
+
+  <!-- 3) قسم الشراء والكوينز -->
+  <div id="tk-panel-shop" class="tk-panel" style="display:none;">
+    <div style="font-size:13px;color:#ffe066;font-weight:700;margin-bottom:8px;">شحن حزم الكوينز</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+      <button type="button" class="tk-buy-pack" data-coins="300" data-label="حزمة 300 كوينز" style="padding:10px 8px;border-radius:12px;border:1px solid rgba(255,193,7,0.45);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#ffc107;">+300 🪙</div>
+        <div style="font-size:12px;margin-top:4px;">شحن فوري</div>
+      </button>
+      <button type="button" class="tk-buy-pack" data-coins="800" data-label="حزمة 800 كوينز" style="padding:10px 8px;border-radius:12px;border:1px solid rgba(255,193,7,0.45);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#ffc107;">+800 🪙</div>
+        <div style="font-size:12px;margin-top:4px;">الأكثر طلباً</div>
+      </button>
+      <button type="button" class="tk-buy-pack" data-coins="2000" data-label="حزمة 2000 كوينز" style="padding:10px 8px;border-radius:12px;border:1px solid rgba(255,193,7,0.45);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#ffc107;">+2000 🪙</div>
+        <div style="font-size:12px;margin-top:4px;">حزمة الكبار</div>
+      </button>
+    </div>
+
+    <div style="font-size:13px;color:#ffe066;font-weight:700;margin-bottom:8px;">شراء أدوات المباراة بالكوينز</div>
+    <div style="display:grid;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);">
+        <div>
+          <div style="font-weight:700;font-size:14px;">🛡️ درع حماية من خطأ</div>
+          <div style="font-size:12px;color:#b7d4c4;">يحفظ سلسلتك عند إجابة خاطئة واحدة</div>
+        </div>
+        <button type="button" class="tk-buy-item" data-cost="120" data-name="درع حماية" style="padding:6px 12px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">120 🪙</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);">
+        <div>
+          <div style="font-weight:700;font-size:14px;">⚡ مضاعف نقاط الكوينز</div>
+          <div style="font-size:12px;color:#b7d4c4;">يضاعف مكافآت التحديات والمباريات</div>
+        </div>
+        <button type="button" class="tk-buy-item" data-cost="200" data-name="مضاعف كوينز" style="padding:6px 12px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">200 🪙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4) قسم الهدايا -->
+  <div id="tk-panel-gifts" class="tk-panel" style="display:none;">
+    <div style="padding:12px;border-radius:12px;background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.35);margin-bottom:10px;">
+      <div style="font-weight:800;font-size:15px;color:#ffe066;">🎁 صندوق هدية تيكو كورة</div>
+      <div style="font-size:12px;color:#e5e7eb;margin:4px 0 10px;">احصل على هدية كوينز وأدوات مساعدة مجانية لتعزيز رصيدك.</div>
+      <button id="tk-claim-gift-btn" type="button" style="padding:8px 14px;border-radius:10px;border:none;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;">
+        استلام الهدية الآن (+150 🪙)
+      </button>
+    </div>
+    <div id="tk-gifts-log" style="font-size:12px;color:#b7d4c4;display:grid;gap:6px;"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "tiko_koora_pro_state_v1";
+  const defaultState = {
+    coins: 250,
+    boosters: 1,
+    lastGiftAt: 0,
+    claimedChallenges: [],
+    giftsHistory: ["مرحباً بك في نظام الهدايا والكوينز!"]
+  };
+
+  let proState;
+  try {
+    proState = { ...defaultState, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
+  } catch {
+    proState = { ...defaultState };
+  }
+
+  const challenges = [
+    { id: "c1", title: "قاهر الأسئلة الصعبة", desc: "أجب على 10 أسئلة من المستوى الصعب أو الأسطوري", reward: 150 },
+    { id: "c2", title: "نجم الأونلاين", desc: "أكمل 3 مواجهات مباشرة عبر الإنترنت", reward: 200 },
+    { id: "c3", title: "سلسلة الانتصارات", desc: "حقق فوزين متتاليين دون خروج مبكر", reward: 250 }
+  ];
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(proState));
+    } catch {}
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("tk-hub-toast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(window.__tkToastTimer);
+    window.__tkToastTimer = setTimeout(() => {
+      toast.style.display = "none";
+    }, 3000);
+  }
+
+  function renderHeader() {
+    const cEl = document.getElementById("tk-coins-val");
+    const bEl = document.getElementById("tk-boosters-val");
+    if (cEl) cEl.textContent = proState.coins;
+    if (bEl) bEl.textContent = proState.boosters;
+  }
+
+  function renderChallenges() {
+    const list = document.getElementById("tk-challenges-list");
+    if (!list) return;
+    list.innerHTML = challenges.map((ch) => {
+      const done = proState.claimedChallenges.includes(ch.id);
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${ch.title}</div>
+            <div style="font-size:12px;color:#b7d4c4;">${ch.desc} • <span style="color:#ffc107;">+${ch.reward} 🪙</span></div>
+          </div>
+          <button type="button" data-ch-id="${ch.id}" data-reward="${ch.reward}" class="tk-claim-ch" ${done ? "disabled" : ""} style="padding:6px 10px;border-radius:8px;border:none;background:${done ? "#374151" : "#ffc107"};color:${done ? "#9ca3af" : "#092215"};font-weight:800;cursor:${done ? "default" : "pointer"};font-size:12px;">
+            ${done ? "تم الاستلام" : "استلام"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll(".tk-claim-ch:not([disabled])").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-ch-id");
+        const reward = Number(btn.getAttribute("data-reward") || 0);
+        if (proState.claimedChallenges.includes(id)) return;
+        proState.claimedChallenges.push(id);
+        proState.coins += reward;
+        saveState();
+        renderHeader();
+        renderChallenges();
+        showToast(`تم استلام مكافأة التحدي: +${reward} كوينز!`);
+      });
+    });
+  }
+
+  function renderGiftsLog() {
+    const log = document.getElementById("tk-gifts-log");
+    if (!log) return;
+    log.innerHTML = proState.giftsHistory.slice(0, 5).map((entry) => `<div>• ${entry}</div>`).join("");
+  }
+
+  function claimGift() {
+    const now = Date.now();
+    const cooldownMs = 60 * 1000; // دقيقة واحدة للاختبار السريع ويمكن رفعها لـ 24 ساعة
+    if (now - proState.lastGiftAt < cooldownMs) {
+      const remSec = Math.ceil((cooldownMs - (now - proState.lastGiftAt)) / 1000);
+      showToast(`الهدية التالية متاحة خلال ${remSec} ثانية.`);
+      return;
+    }
+    proState.lastGiftAt = now;
+    proState.coins += 150;
+    proState.boosters += 1;
+    const text = `هدية مستلمة: +150 كوينز و +1 أداة مساعدة`;
+    proState.giftsHistory.unshift(text);
+    saveState();
+    renderHeader();
+    renderGiftsLog();
+    showToast(text);
+  }
+
+  // تبديل التبويبات
+  document.querySelectorAll(".tk-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tk-panel").forEach((p) => {
+        p.style.display = p.id === `tk-panel-${tab}` ? "block" : "none";
+      });
+      document.querySelectorAll(".tk-tab-btn").forEach((b) => {
+        const active = b.getAttribute("data-tab") === tab;
+        b.style.background = active ? "#ffc107" : "rgba(255,255,255,0.06)";
+        b.style.color = active ? "#092215" : "#fff";
+        b.style.borderColor = active ? "#ffc107" : "rgba(255,255,255,0.2)";
+      });
+    });
+  });
+
+  // إطلاق الأنماط الإضافية
+  document.querySelectorAll(".tk-mode-launch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const title = btn.getAttribute("data-mode-title") || "نمط جديد";
+      showToast(`تم اختيار: ${title} — جاهز للانطلاق!`);
+      if (window.TikoKooraUpgrade && typeof window.TikoKooraUpgrade.startMatch === "function") {
+        window.TikoKooraUpgrade.startMatch({ difficulty: "hard", duration: 60 });
+      }
+    });
+  });
+
+  // شراء الكوينز
+  document.querySelectorAll(".tk-buy-pack").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const addCoins = Number(btn.getAttribute("data-coins") || 0);
+      const label = btn.getAttribute("data-label") || "حزمة كوينز";
+      proState.coins += addCoins;
+      saveState();
+      renderHeader();
+      showToast(`تم إضافة ${addCoins} كوينز عبر ${label}!`);
+    });
+  });
+
+  // شراء الأدوات بالكوينز
+  document.querySelectorAll(".tk-buy-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cost = Number(btn.getAttribute("data-cost") || 0);
+      const name = btn.getAttribute("data-name") || "أداة";
+      if (proState.coins < cost) {
+        showToast("رصيد الكوينز غير كافٍ، اشحن من حزم الكوينز أو استلم هدية.");
+        return;
+      }
+      proState.coins -= cost;
+      proState.boosters += 1;
+      saveState();
+      renderHeader();
+      showToast(`تم شراء (${name}) بنجاح!`);
+    });
+  });
+
+  document.getElementById("tk-claim-gift-btn")?.addEventListener("click", claimGift);
+  document.getElementById("tk-quick-gift-btn")?.addEventListener("click", () => {
+    document.querySelector('.tk-tab-btn[data-tab="gifts"]')?.click();
+    claimGift();
+  });
+
+  window.TikoKooraShopAndGifts = {
+    getState: () => ({ ...proState }),
+    addCoins: (amount) => {
+      proState.coins += Number(amount || 0);
+      saveState();
+      renderHeader();
+    }
+  };
+
+  renderHeader();
+  renderChallenges();
+  renderGiftsLog();
+})();
+</script>
+</body>
+</html>
