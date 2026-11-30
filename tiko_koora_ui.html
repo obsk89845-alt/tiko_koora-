@@ -1,0 +1,203 @@
+<!-- 1) شريط المباراة العلوي: زر الخروج + العداد + الخصم + مؤشر الاتصال -->
+<div id="tk-match-bar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9998;background:rgba(9,34,21,0.96);border-bottom:1px solid rgba(255,193,7,0.4);padding:10px 14px;color:#fff;font-family:'Cairo',system-ui,sans-serif;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+  <button id="tk-exit-match-btn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fecaca;font-weight:800;cursor:pointer;font-size:13px;">
+    🚪 خروج من المباراة
+  </button>
+  <div id="tk-opponent-badge" style="font-size:12px;font-weight:700;color:#e5e7eb;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:999px;">
+    المنافس: —
+  </div>
+  <div style="font-weight:800;color:#ffe066;font-size:14px;">
+    ⏱️ الوقت: <span id="tk-match-timer">30</span>ث
+  </div>
+  <div id="tk-net-badge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,0.2);color:#bbf7d0;border:1px solid #22c55e;">
+    متصل
+  </div>
+</div>
+
+<!-- 2) نافذة تأكيد الخروج من المباراة -->
+<div id="tk-exit-modal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px;font-family:'Cairo',system-ui,sans-serif;">
+  <div style="max-width:380px;width:100%;background:#0c2b1b;border:1px solid #ffc107;border-radius:16px;padding:18px;color:#fff;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+    <div style="font-size:18px;font-weight:800;color:#ffe066;margin-bottom:8px;">تأكيد الخروج من المباراة</div>
+    <p style="font-size:14px;color:#d1fae5;margin:0 0 16px;">هل أنت متأكد أنك تريد الانسحاب؟ سيتم خصم 50 نقطة خبرة (الحد الأدنى صفر دون نزول في الليفل).</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="tk-confirm-exit-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:none;background:#ef4444;color:#fff;font-weight:800;cursor:pointer;">نعم، خروج</button>
+      <button id="tk-cancel-exit-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-weight:700;cursor:pointer;">متابعة اللعب</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3) تنبيه انقطاع الإنترنت وإيقاف المباراة أونلاين -->
+<div id="tk-offline-banner" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.82);align-items:center;justify-content:center;padding:16px;font-family:'Cairo',system-ui,sans-serif;">
+  <div style="max-width:400px;width:100%;background:#1f1212;border:1px solid #ef4444;border-radius:16px;padding:18px;color:#fff;text-align:center;">
+    <div style="font-size:18px;font-weight:800;color:#fca5a5;margin-bottom:8px;">⚠️ انقطع الاتصال بالإنترنت</div>
+    <p style="font-size:14px;color:#fee2e2;margin:0 0 16px;">تم إيقاف المباراة مؤقتاً لحين عودة الاتصال بالشبكة. لا يتم خصم نقاط خبرة عند انقطاع الشبكة.</p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="tk-retry-online-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:none;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">إعادة المحاولة</button>
+      <button id="tk-offline-quit-btn" type="button" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ef4444;background:transparent;color:#fca5a5;font-weight:700;cursor:pointer;">إنهاء المباراة</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة البحث عن منافس حقيقي مع التحول للذكاء الاصطناعي -->
+<div id="tk-matchmaking-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);align-items:center;justify-content:center;padding:16px;font-family:'Cairo',system-ui,sans-serif;">
+  <div style="max-width:380px;width:100%;background:#0c2b1b;border:1px solid #ffc107;border-radius:16px;padding:18px;color:#fff;text-align:center;">
+    <div style="font-size:18px;font-weight:800;color:#ffe066;margin-bottom:8px;">🔍 جارٍ البحث عن منافس حقيقي</div>
+    <p id="tk-matchmaking-status" style="font-size:14px;color:#d1fae5;margin:0 0 14px;">يتم الآن مطابقتك مع لاعب متاح...</p>
+    <button id="tk-cancel-matchmaking-btn" type="button" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-weight:700;cursor:pointer;">إلغاء البحث</button>
+  </div>
+</div>
+
+<!-- حاوية السؤال النشط (تظهر أعلى منطقة اللعب عند بدء المباراة) -->
+<div id="tk-question-container" style="display:none;max-width:520px;margin:76px auto 16px;padding:18px;border-radius:16px;background:rgba(12,43,27,0.96);border:1px solid #ffc107;color:#fff;font-family:'Cairo',system-ui,sans-serif;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+  <div id="tk-question-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:12px;font-weight:700;color:#d1fae5;">
+    <span id="tk-round-badge" style="background:rgba(255,193,7,0.18);border:1px solid rgba(255,193,7,0.45);color:#ffe066;padding:4px 10px;border-radius:999px;">الجولة 1</span>
+    <span id="tk-remaining-badge" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 10px;border-radius:999px;">متبقي: 0 أسئلة</span>
+    <span id="tk-score-badge" style="background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.45);color:#bbf7d0;padding:4px 10px;border-radius:999px;">النقاط: 0</span>
+  </div>
+  <div id="tk-question-text" style="font-size:18px;font-weight:800;color:#ffe066;margin-bottom:16px;line-height:1.5;"></div>
+  <div id="tk-options-container" style="display:grid;gap:10px;"></div>
+  <div id="tk-turn-feedback" style="display:none;margin-top:12px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;"></div>
+</div>
+
+<!-- 4) لوحة تيكو كورة المطورة: أنماط + تحديات + كوينز وشراء + هدايا -->
+<div id="tk-pro-hub" style="max-width:520px;margin:12px auto 24px;padding:14px;border-radius:16px;background:rgba(12,43,27,0.94);border:1px solid rgba(255,193,7,0.35);color:#fff;font-family:'Cairo',system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+  <!-- شريط الكوينز والوصول السريع -->
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="background:rgba(255,193,7,0.18);border:1px solid #ffc107;color:#ffe066;padding:5px 10px;border-radius:999px;font-weight:700;font-size:14px;">
+        🪙 <span id="tk-coins-val">250</span>
+      </span>
+      <span style="background:rgba(34,197,94,0.18);border:1px solid #22c55e;color:#bbf7d0;padding:5px 10px;border-radius:999px;font-weight:700;font-size:14px;">
+        ⭐ ليفل <span id="tk-level-val">1</span> (<span id="tk-xp-val">0</span> XP)
+      </span>
+      <span style="background:rgba(255,255,255,0.08);padding:5px 10px;border-radius:999px;font-size:13px;color:#d1fae5;">
+        ⚡ أدواتي: <span id="tk-boosters-val">0</span>
+      </span>
+    </div>
+    <button id="tk-quick-gift-btn" type="button" style="padding:6px 12px;border-radius:10px;border:none;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;font-size:13px;">
+      🎁 هدية سريعة
+    </button>
+  </div>
+
+  <!-- أزرار التبديل بين الأقسام -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;">
+    <button class="tk-tab-btn" data-tab="modes" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid #ffc107;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;font-size:13px;">الأنماط</button>
+    <button class="tk-tab-btn" data-tab="challenges" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">التحديات</button>
+    <button class="tk-tab-btn" data-tab="shop" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">الشراء</button>
+    <button class="tk-tab-btn" data-tab="gifts" type="button" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-weight:700;cursor:pointer;font-size:13px;">الهدايا</button>
+  </div>
+
+  <!-- رسالة إشعار داخل اللوحة -->
+  <div id="tk-hub-toast" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(34,197,94,0.18);border:1px solid #22c55e;color:#dcfce7;font-size:13px;font-weight:700;"></div>
+
+  <!-- 1) قسم الأنماط والتحدي المباشر -->
+  <div id="tk-panel-modes" class="tk-panel">
+    <div style="padding:12px;border-radius:12px;background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.35);margin-bottom:10px;">
+      <div style="font-weight:800;font-size:15px;color:#ffe066;margin-bottom:8px;">⚔️ إعدادات التحدي</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <label style="font-size:12px;color:#d1fae5;display:grid;gap:4px;">
+          عدد الجولات
+          <select id="tk-challenge-rounds" style="padding:6px;border-radius:8px;background:#092215;color:#fff;border:1px solid rgba(255,255,255,0.2);">
+            <option value="3">3 جولات</option>
+            <option value="5" selected>5 جولات</option>
+            <option value="7">7 جولات</option>
+          </select>
+        </label>
+        <label style="font-size:12px;color:#d1fae5;display:grid;gap:4px;">
+          الوقت لكل جولة
+          <select id="tk-challenge-time" style="padding:6px;border-radius:8px;background:#092215;color:#fff;border:1px solid rgba(255,255,255,0.2);">
+            <option value="15">15 ثانية</option>
+            <option value="30" selected>30 ثانية</option>
+            <option value="45">45 ثانية</option>
+          </select>
+        </label>
+        <label style="font-size:12px;color:#d1fae5;display:grid;gap:4px;">
+          مستوى الأسئلة / الذكاء
+          <select id="tk-challenge-level" style="padding:6px;border-radius:8px;background:#092215;color:#fff;border:1px solid rgba(255,255,255,0.2);">
+            <option value="easy">سهل</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="hard">صعب</option>
+            <option value="legendary">أسطوري</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="tk-start-challenge-btn" type="button" style="padding:10px;border-radius:10px;border:none;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;font-size:13px;">
+          🌐 تحدي منافس حقيقي
+        </button>
+        <button id="tk-start-ai-btn" type="button" style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-weight:800;cursor:pointer;font-size:13px;">
+          🤖 اللعب ضد الذكاء الاصطناعي
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:8px;">
+      <button type="button" class="tk-mode-launch" data-mode="timed_60" data-duration="60" data-level="hard" data-online="true" data-mode-title="تحدي الزمن السريع (60 ثانية)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">⏱️ تحدي الزمن السريع</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">أجب على أكبر عدد ممكن من الأسئلة الصعبة خلال 60 ثانية</div>
+      </button>
+      <button type="button" class="tk-mode-launch" data-mode="no_mistakes" data-duration="30" data-level="legendary" data-online="true" data-mode-title="دوري الأساطير (بدون أخطاء)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">👑 دوري الأساطير (بدون أخطاء)</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">أسئلة أسطورية؛ خطأ واحد ينهي الجولة ما لم تستخدم درع الحماية</div>
+      </button>
+      <button type="button" class="tk-mode-launch" data-mode="team_2v2" data-duration="45" data-level="medium" data-online="true" data-mode-title="مواجهة المجموعات (2 ضد 2)" style="text-align:right;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(18,59,38,0.85);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;font-size:15px;">🏟️ مواجهة المجموعات (2 ضد 2)</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:2px;">تحدٍّ جماعي يتطلب اتصالاً بالخادم (قيد التجهيز للمطابقة الجماعية)</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2) قسم التحديات -->
+  <div id="tk-panel-challenges" class="tk-panel" style="display:none;">
+    <div id="tk-challenges-list" style="display:grid;gap:8px;"></div>
+  </div>
+
+  <!-- 3) قسم الشراء (التيجان والإطارات عبر Google Play Billing + أدوات بالكوينز) -->
+  <div id="tk-panel-shop" class="tk-panel" style="display:none;">
+    <div style="font-size:13px;color:#ffe066;font-weight:700;margin-bottom:8px;">باقات التيجان والإطارات (حصرياً عبر Google Play)</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">
+      <button type="button" class="tk-iap-pack" data-sku="tk_pack_bronze_ice" data-label="باقة التاج البرونزي والثلجي + إطار" style="padding:10px 8px;border-radius:12px;border:1px solid rgba(255,193,7,0.45);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#ffc107;">👑 تاج برونزي وثلجي</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:4px;">مع إطار صورة واسم • عبر Google Play</div>
+      </button>
+      <button type="button" class="tk-iap-pack" data-sku="tk_pack_gold_fire" data-label="باقة التاج الذهبي والناري + إطار" style="padding:10px 8px;border-radius:12px;border:1px solid rgba(255,193,7,0.45);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#ffc107;">🔥 تاج ذهبي وناري</div>
+        <div style="font-size:12px;color:#b7d4c4;margin-top:4px;">مع إطار ذهبي مميز • عبر Google Play</div>
+      </button>
+      <button type="button" class="tk-iap-pack" data-sku="tk_pack_diamond" data-label="باقة التاج الماسي الكاملة" style="grid-column:span 2;padding:10px 8px;border-radius:12px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.1);color:#fff;cursor:pointer;">
+        <div style="font-weight:800;color:#7dd3fc;">💎 باقة التاج الماسي الكاملة</div>
+        <div style="font-size:12px;color:#e0f2fe;margin-top:4px;">تاج ماسي + إطار صورة واسم ماسي • يتطلب التحقق من الخادم</div>
+      </button>
+    </div>
+
+    <div style="font-size:13px;color:#ffe066;font-weight:700;margin-bottom:8px;">شراء أدوات المباراة بالكوينز</div>
+    <div style="display:grid;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);">
+        <div>
+          <div style="font-weight:700;font-size:14px;">🛡️ درع حماية من خطأ</div>
+          <div style="font-size:12px;color:#b7d4c4;">يحفظ سلسلتك عند إجابة خاطئة واحدة</div>
+        </div>
+        <button type="button" class="tk-buy-item" data-item="shield" data-cost="120" data-name="درع حماية" style="padding:6px 12px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">120 🪙</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);">
+        <div>
+          <div style="font-weight:700;font-size:14px;">⚡ مضاعف نقاط الكوينز</div>
+          <div style="font-size:12px;color:#b7d4c4;">يضاعف مكافآت التحديات والمباريات</div>
+        </div>
+        <button type="button" class="tk-buy-item" data-item="multiplier" data-cost="200" data-name="مضاعف كوينز" style="padding:6px 12px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:800;cursor:pointer;">200 🪙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4) قسم الهدايا -->
+  <div id="tk-panel-gifts" class="tk-panel" style="display:none;">
+    <div style="padding:12px;border-radius:12px;background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.35);margin-bottom:10px;">
+      <div style="font-weight:800;font-size:15px;color:#ffe066;">🎁 صندوق هدية تيكو كورة</div>
+      <div style="font-size:12px;color:#e5e7eb;margin:4px 0 10px;">احصل على هدية كوينز وأدوات مساعدة مجانية لتعزيز رصيدك.</div>
+      <button id="tk-claim-gift-btn" type="button" style="padding:8px 14px;border-radius:10px;border:none;background:#ffc107;color:#092215;font-weight:800;cursor:pointer;">
+        استلام الهدية الآن (+150 🪙)
+      </button>
+    </div>
+    <div id="tk-gifts-log" style="font-size:12px;color:#b7d4c4;display:grid;gap:6px;"></div>
+  </div>
+</div>
